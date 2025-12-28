@@ -1,65 +1,102 @@
-import Image from "next/image";
+"use client"
+import { useState } from "react";
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+export default function () {
+
+  // declare states
+  //     variable controller  initializer
+  const [popUp, setPopUp] = useState(false);
+  const [notes, setNotes] = useState ([])
+  const [newNote, setNewNote] = useState ("")  // responsible for retrieving the text
+
+  //functions to show or hide pop up
+  function showPopUp() {
+    setPopUp(true);
+  }
+  function hidePopUp() {
+    setPopUp(false);
+  }
+
+  //function to get note text
+  function getNoteText (e) {    //(e) means event 
+    setNewNote(e.target.value);    // for the text you input 
+  }
+
+  //function to add new text
+  //... spread operator is used when you want to add it to an array 
+  function addNote() {
+    setNotes ([...notes, newNote]);  // setNotes is the controller to add new notes for the lists of notes 
+    setNewNote ("");                  //clears the text in the input after adding new note  
+    setPopUp(false);              //after adding the notes it clears the popup
+  }
+
+  function deleteNote(noteIndex){
+    setNotes (notes.filter((_ ,index) => {
+      return index != noteIndex;       //if the index of the note is 4 that is the position of the selected note you want to delete 
+
+    }
+    ));
+    
+  }
+
+  return(
+    <main className="bg-purple-800 h-screen text-white">
+      <nav className="shadow-xl py-4 px-40 flex items-center justify-between">
+        <p className="font-extrabold text-4xl"> Note App </p>
+        <button
+       
+        onClick={showPopUp}
+        className="shadow-xl px-3 py-1 bg-purple-600 rounded-full hover:scale-102"
+       >
+       New note
+       </button>
+      </nav>
+
+      <div className="grid grid-cols-3 justify-center p-20 overflow-y-scroll h-[80vh] gap-4">
+        {notes.map((note, index) => {
+       return (
+        <div
+         key= {index} 
+         className="border-4 border-white/40 shadow-2xl w-100 h-50 p-4 rounded-2xl text-2xl flex flex-col"
+         >
+
+        <button
+        onClick={() => deleteNote(index)}
+        className="underline text-red-500 self-end text-sm"
+        >
+          Delete
+        </button>
+        <p>{note}</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+       );
+      })}
+      </div>
+
+      {popUp &&(
+        <div className="w-full h-screen flex justify-center items-center bg-black/60 fixed left-0 top-0">
+         <div className="bg-white w-150 h-80 rounded-xl shadow-xl flex flex-col gap-4 p-8">
+        <button
+        onClick={hidePopUp}
+        className="self-end underline text-red-500"
+        >
+          close
+        </button>
+      
+        <textarea
+        onChange= {getNoteText}
+        value= {newNote}
+         placeholder="Your secrets are safe here"
+         className="text-black placeholder:text-black border p-4"
+         rows= {6} 
+         />
+         <button
+         onClick= {addNote}
+          className="font-bold p-4 bg-purple-600 rounded-2xl">
+          Add Note
+         </button>
+      </div>
+      </div>
+      )}
+    </main>
   );
 }
